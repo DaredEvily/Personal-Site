@@ -70,7 +70,7 @@ const HeroSection = () => {
         <h1>Ahmed Gamal</h1>
         <Typewriter text='a MERN Stack Developer' />
         <a
-          href="https://drive.google.com/file/d/1a0qDF-Ip95_i5LEulxnARD3GC_Rm7Uhh/view?usp=sharing"
+          href="https://drive.google.com/file/d/1bQJuKpvhqFecGBxlcDWDm3BbeA2XcahQ/view?usp=sharing"
           className="cta-button"
           target="_blank"
           rel="noopener noreferrer"
