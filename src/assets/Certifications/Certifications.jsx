@@ -9,30 +9,37 @@ import './Certifications.css';
 // Map imported (bundled) images to certification data so they
 // resolve correctly after the Vite production build on Vercel.
 const assetImages = [bitsImage, techImage, mosImage];
+const IMAGE_POSITIONS = ['left 35%', 'left 35%', 'center 55%'];
 
 const certificationData = certificationRaw.map((cert, index) => ({
   ...cert,
-  image: assetImages[index] || cert.image
+  image: assetImages[index] || cert.image,
+  imagePosition: IMAGE_POSITIONS[index] || 'center center',
 }));
 
 const CertificationsSection = () => {
-  const setCardRef = useStaggerReveal(certificationData.length, 80);
-  const titleRef = useReveal();
-  const subtitleRef = useReveal(100);
+  const setCardRef = useStaggerReveal(certificationData.length, 100);
+  const headerRef = useReveal();
 
   return (
     <section id="certifications">
       <div className="container">
-        <h2 className="section-title" ref={titleRef}>Certifications</h2>
-        <p className="section-subtitle" ref={subtitleRef}>Credentials and achievements in software development</p>
+        <div className="section-header" ref={headerRef}>
+          <h2 className="section-title">Certifications</h2>
+          <p className="section-subtitle">
+            Credentials and achievements in software and IT
+          </p>
+        </div>
+
         <div className="certifications-grid">
           {certificationData.map((cert, index) => (
-            <div className="certification-card" ref={setCardRef(index)} key={index}>
+            <div className="certification-card" ref={setCardRef(index)} key={cert.title}>
               <Card
                 title={cert.title}
                 description={cert.description}
                 image={cert.image}
                 link={cert.link}
+                imagePosition={cert.imagePosition}
               />
             </div>
           ))}

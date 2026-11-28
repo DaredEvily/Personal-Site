@@ -4,18 +4,22 @@ import projectData from '../../../Cards.json';
 import './Section2.css';
 
 const ProjectsSection = () => {
-  const setCardRef = useStaggerReveal(projectData.length, 80);
-  const titleRef = useReveal();
-  const subtitleRef = useReveal(100);
+  const setCardRef = useStaggerReveal(projectData.length, 100);
+  const headerRef = useReveal();
 
   return (
     <section id="projects">
       <div className="container">
-        <h2 className="section-title" ref={titleRef}>Featured Projects</h2>
-        <p className="section-subtitle" ref={subtitleRef}>A selection of projects I've built and contributed to</p>
+        <div className="section-header" ref={headerRef}>
+          <h2 className="section-title">Featured Projects</h2>
+          <p className="section-subtitle">
+            A selection of projects I&apos;ve built and contributed to
+          </p>
+        </div>
+
         <div className="projects-grid">
           {projectData.map((project, index) => (
-            <div className="project-card" ref={setCardRef(index)} key={index}>
+            <div className="project-card" ref={setCardRef(index)} key={project.title}>
               <Card
                 title={project.title}
                 description={project.description}

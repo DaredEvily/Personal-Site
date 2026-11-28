@@ -3,27 +3,56 @@ const easeInOutCubic = (t) =>
 
 let scrollAnimationId = null;
 let smoothScrolling = false;
+let cleanupInterruptListeners = null;
 
 export function getIsSmoothScrolling() {
   return smoothScrolling;
 }
 
+export function cancelSmoothScroll() {
+  if (scrollAnimationId) {
+    cancelAnimationFrame(scrollAnimationId);
+    scrollAnimationId = null;
+  }
+  smoothScrolling = false;
+  document.documentElement.classList.remove('is-scrolling');
+  if (cleanupInterruptListeners) {
+    cleanupInterruptListeners();
+    cleanupInterruptListeners = null;
+  }
+}
+
+function attachInterruptListeners() {
+  if (cleanupInterruptListeners) cleanupInterruptListeners();
+
+  const onUserInput = () => cancelSmoothScroll();
+  const onKeyDown = (e) => {
+    const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+    if (scrollKeys.includes(e.key)) cancelSmoothScroll();
+  };
+
+  window.addEventListener('wheel', onUserInput, { passive: true, once: true });
+  window.addEventListener('touchstart', onUserInput, { passive: true, once: true });
+  window.addEventListener('keydown', onKeyDown, { passive: true });
+
+  cleanupInterruptListeners = () => {
+    window.removeEventListener('wheel', onUserInput);
+    window.removeEventListener('touchstart', onUserInput);
+    window.removeEventListener('keydown', onKeyDown);
+  };
+}
+
 function getScrollDuration(distance) {
-  return Math.min(Math.max(Math.abs(distance) * 0.45, 550), 1100);
+  return Math.min(Math.max(Math.abs(distance) * 0.45, 520), 1000);
 }
 
 export function smoothScrollTo(targetY, duration) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.scrollTo({ top: targetY, left: 0, behavior: 'instant' });
-    return;
-  }
-
-  if (scrollAnimationId) {
-    cancelAnimationFrame(scrollAnimationId);
-  }
+  cancelSmoothScroll();
 
   const startY = window.scrollY;
-  const distance = targetY - startY;
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const clampedTarget = Math.min(Math.max(0, targetY), maxScroll);
+  const distance = clampedTarget - startY;
 
   if (Math.abs(distance) < 1) return;
 
@@ -32,8 +61,10 @@ export function smoothScrollTo(targetY, duration) {
 
   smoothScrolling = true;
   document.documentElement.classList.add('is-scrolling');
+  attachInterruptListeners();
 
   const step = (timestamp) => {
+    if (!smoothScrolling) return;
     if (!startTime) startTime = timestamp;
     const elapsed = timestamp - startTime;
     const progress = Math.min(elapsed / scrollDuration, 1);
@@ -44,9 +75,7 @@ export function smoothScrollTo(targetY, duration) {
     if (progress < 1) {
       scrollAnimationId = requestAnimationFrame(step);
     } else {
-      scrollAnimationId = null;
-      smoothScrolling = false;
-      document.documentElement.classList.remove('is-scrolling');
+      cancelSmoothScroll();
     }
   };
 
@@ -64,6 +93,6 @@ export function getHeaderOffset() {
     parseInt(
       getComputedStyle(document.documentElement).getPropertyValue('--header-height'),
       10
-    ) || 70
+    ) || 72
   );
 }

@@ -2,12 +2,15 @@ import { useEffect, useRef } from 'react';
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-export function useStaggerReveal(itemCount, staggerMs = 90) {
+function isElementInViewport(el) {
+  const rect = el.getBoundingClientRect();
+  return rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+}
+
+export function useStaggerReveal(itemCount, staggerMs = 100) {
   const refs = useRef([]);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -17,20 +20,22 @@ export function useStaggerReveal(itemCount, staggerMs = 90) {
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
     );
 
     refs.current.forEach((el, index) => {
       if (!el) return;
 
-      if (prefersReduced) {
-        el.classList.add('revealed');
-        return;
-      }
-
       el.classList.add('reveal-item');
       el.style.transitionDelay = `${index * staggerMs}ms`;
-      observer.observe(el);
+
+      if (isElementInViewport(el)) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => el.classList.add('revealed'));
+        });
+      } else {
+        observer.observe(el);
+      }
     });
 
     return () => observer.disconnect();
@@ -48,14 +53,15 @@ export function useReveal(staggerMs = 0) {
     const el = ref.current;
     if (!el) return;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      el.classList.add('revealed');
-      return;
-    }
-
     el.classList.add('reveal-item');
     if (staggerMs) el.style.transitionDelay = `${staggerMs}ms`;
+
+    if (isElementInViewport(el)) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => el.classList.add('revealed'));
+      });
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -64,7 +70,7 @@ export function useReveal(staggerMs = 0) {
           observer.disconnect();
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
     );
 
     observer.observe(el);

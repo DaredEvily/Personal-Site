@@ -1,6 +1,9 @@
 .card {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
   cursor: pointer;
-  background: linear-gradient(145deg, var(--card-color), rgba(22, 22, 31, 0.8));
+  background: linear-gradient(155deg, rgba(20, 23, 35, 0.78), rgba(13, 15, 24, 0.9));
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--border-color);
@@ -9,24 +12,44 @@
   flex-direction: column;
   text-decoration: none;
   color: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition:
-    transform 0.5s var(--ease-smooth),
-    box-shadow 0.5s var(--ease-smooth),
-    border-color 0.5s var(--ease-smooth);
+    transform 0.45s var(--ease-smooth),
+    box-shadow 0.45s var(--ease-smooth),
+    border-color 0.45s var(--ease-smooth);
 }
 
 a.card {
   display: flex;
 }
 
+.card-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx) var(--my),
+    rgba(139, 124, 247, 0.13),
+    rgba(46, 228, 198, 0.04) 45%,
+    transparent 75%
+  );
+  transition: opacity 0.35s var(--ease-smooth);
+}
+
+.card:hover .card-spotlight {
+  opacity: 1;
+}
+
 .card:hover {
-  transform: translateY(-8px);
+  transform: translate3d(0, -7px, 0);
   box-shadow: var(--shadow), var(--shadow-glow);
-  border-color: rgba(139, 124, 247, 0.25);
+  border-color: var(--border-accent);
 }
 
 .card:active {
-  transform: translateY(-4px);
+  transform: translate3d(0, -3px, 0);
   transition-duration: 0.15s;
 }
 
@@ -34,49 +57,74 @@ a.card {
   overflow: hidden;
   aspect-ratio: 16 / 10;
   position: relative;
-}
-
-.card-image::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(8, 8, 13, 0.4) 0%, transparent 50%);
-  opacity: 0;
-  transition: opacity 0.5s var(--ease-smooth);
-}
-
-.card:hover .card-image::after {
-  opacity: 1;
+  background: #101320;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .card-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.7s var(--ease-smooth);
+  opacity: 0;
+  transition:
+    transform 0.65s var(--ease-smooth),
+    opacity 0.45s var(--ease-smooth);
+}
+
+.card-image img.loaded {
+  opacity: 1;
 }
 
 .card:hover .card-image img {
   transform: scale(1.06);
 }
 
+.card-image-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(11, 13, 22, 0.65) 0%,
+    rgba(11, 13, 22, 0.12) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card-image-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 30%, rgba(139, 124, 247, 0.22), rgba(46, 228, 198, 0.08));
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent-light);
+}
+
 .card-info {
-  padding: 1.35rem;
+  position: relative;
+  z-index: 3;
+  padding: 1.4rem;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
 .card-info h3 {
-  font-size: 1.05rem;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
   margin-bottom: 0.45rem;
   color: var(--text-color);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 .card-info p {
-  font-size: 0.875rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
   line-height: 1.65;
   flex: 1;
@@ -85,12 +133,16 @@ a.card {
 .card-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  margin-top: 1.1rem;
-  font-size: 0.82rem;
+  gap: 0.38rem;
+  margin-top: 1.15rem;
+  font-size: 0.83rem;
   font-weight: 600;
-  color: var(--accent-color);
-  transition: color 0.35s var(--ease-smooth), gap 0.35s var(--ease-smooth);
+  color: var(--accent-light);
+  transition: color 0.3s var(--ease-smooth), gap 0.3s var(--ease-smooth);
+}
+
+.card-link svg {
+  transition: transform 0.35s var(--ease-smooth);
 }
 
 .card:hover .card-link {
@@ -98,12 +150,16 @@ a.card {
   gap: 0.55rem;
 }
 
+.card:hover .card-link svg {
+  transform: translate(2px, -2px);
+}
+
 @media (max-width: 480px) {
   .card-info {
-    padding: 1.1rem;
+    padding: 1.15rem;
   }
 
   .card:hover {
-    transform: translateY(-4px);
+    transform: translate3d(0, -3px, 0);
   }
 }
